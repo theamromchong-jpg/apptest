@@ -1,0 +1,6 @@
+{
+  "name": "English Mastery",
+  "description": "Global English Vocabulary Mastery App from A1 to C2 with Khmer translations, US/UK audio, IELTS/TOEFL/Scholarship modes, SRS, and Global Arena competitions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
