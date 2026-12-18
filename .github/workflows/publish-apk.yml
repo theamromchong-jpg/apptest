@@ -1,0 +1,52 @@
+name: Publish APK Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'apk-distribution/app-debug.apk'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate APK and SHA-256 checksum
+        run: |
+          test -s apk-distribution/app-debug.apk
+          cd apk-distribution
+          sha256sum -c app-debug.apk.sha256
+
+      - name: Publish latest GitHub Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest"
+          CHECKSUM=$(awk '{print $1}' apk-distribution/app-debug.apk.sha256)
+          NOTES="Automated APK release from commit \`${GITHUB_SHA}\`.\n\nSHA-256: \`${CHECKSUM}\`"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              apk-distribution/app-debug.apk \
+              apk-distribution/app-debug.apk.sha256 \
+              --clobber
+            gh release edit "$TAG" \
+              --title "English Mastery Latest APK" \
+              --notes "$(printf '%b' "$NOTES")" \
+              --latest
+          else
+            gh release create "$TAG" \
+              apk-distribution/app-debug.apk \
+              apk-distribution/app-debug.apk.sha256 \
+              --title "English Mastery Latest APK" \
+              --notes "$(printf '%b' "$NOTES")" \
+              --latest
+          fi
